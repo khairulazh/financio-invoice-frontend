@@ -1,0 +1,45 @@
+<div *ngIf="loading">
+  <p>Loading invoice details...</p>
+</div>
+
+<div *ngIf="errorMessage">
+  <p style="color:red">{{ errorMessage }}</p>
+</div>
+
+<div *ngIf="!loading && invoice">
+  <h2>Invoice Details</h2>
+
+  <p><strong>Number:</strong> {{ invoice.number }}</p>
+  <p><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+  <p><strong>Date:</strong> {{ invoice.date | date:'mediumDate' }}</p>
+  <p *ngIf="invoice.reference"><strong>Reference:</strong> {{ invoice.reference }}</p>
+
+  <table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>Unit Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of invoice?.items; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.unit_price | number:'1.2-2' }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ (item.unit_price * item.quantity) | number:'1.2-2' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="text-align:right; margin-top:20px;">
+    <p><strong>Subtotal:</strong> {{ invoice.subtotal_amount | number:'1.2-2' }}</p>
+    <p><strong>GST (6%):</strong> {{ invoice.gst_amount | number:'1.2-2' }}</p>
+    <p><strong>Total:</strong> {{ invoice.total_amount | number:'1.2-2' }}</p>
+  </div>
+
+  <button (click)="goBack()">Back to List</button>
+</div>

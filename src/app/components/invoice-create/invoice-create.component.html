@@ -1,0 +1,66 @@
+<h2>{{ editing ? 'Edit Invoice' : 'Create Invoice' }}</h2>
+
+<div *ngIf="editing">
+  <p>Editing invoice #{{ invoice.number }}</p>
+</div>
+
+<form (ngSubmit)="saveInvoice()">
+
+  <!-- Invoice Header -->
+  <label>Invoice Number:</label>
+  <input [(ngModel)]="invoice.number" name="number" required [readonly]="editing">
+  <br><br>
+
+  <label>Customer Name:</label>
+  <input [(ngModel)]="invoice.customer_name" name="customer_name" required>
+  <br><br>
+
+  <label>Invoice Date:</label>
+  <input type="date" [(ngModel)]="invoice.date" name="date" required>
+  <br><br>
+
+  <label>Reference (Optional):</label>
+  <input [(ngModel)]="invoice.reference" name="reference">
+  <br><br>
+
+  <!-- Line Items Table -->
+  <h3>Line Items</h3>
+  <table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product Name</th>
+        <th>Unit Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of invoice.items; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td><input [(ngModel)]="item.product_name" name="product_name{{i}}" required></td>
+        <td><input type="number" [(ngModel)]="item.unit_price" name="unit_price{{i}}" required min="0"></td>
+        <td><input type="number" [(ngModel)]="item.quantity" name="quantity{{i}}" required min="1"></td>
+        <td>{{ calculateLineTotal(item) | number:'1.2-2' }}</td>
+        <td>
+          <button type="button" (click)="removeItem(i)">Remove</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <button type="button" (click)="addItem()">Add Line Item</button>
+
+  <!-- Totals -->
+  <div style="text-align:right; margin-top:20px;">
+    <p><strong>Subtotal:</strong> {{ calculateSubtotal() | number:'1.2-2' }}</p>
+    <p><strong>GST (6%):</strong> {{ calculateGST() | number:'1.2-2' }}</p>
+    <p><strong>Total:</strong> {{ calculateTotal() | number:'1.2-2' }}</p>
+  </div>
+
+  <!-- Form Actions -->
+  <button type="submit">{{ editing ? 'Update Invoice' : 'Create Invoice' }}</button>
+  <button type="button" routerLink="/invoices">Cancel</button>
+
+</form>
